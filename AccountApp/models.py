@@ -11,7 +11,13 @@ class Specialty(models.Model):
     name = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+        verbose_name = "Specialty"
+        verbose_name_plural = "Specialties"
 
+    def __str__(self):
+            return self.name
+        
 
 class User(AbstractUser):
     # Add any additional fields you want for the user model
@@ -26,7 +32,9 @@ class Doctor(User):
     Specialties = models.ManyToManyField(
         "AccountApp.Specialty",
         related_name="doctors")
-
+    class Meta :
+        verbose_name = "Doctor"
+        verbose_name_plural = "Doctors"
 
 number_Validator= RegexValidator(
                 regex=r'^\d{8}$', 
@@ -40,9 +48,11 @@ def validate_birth_date(v):
 class Patient(User):
     national_id = models.CharField(max_length=8, unique=True, validators=[number_Validator]) #redefinition de l'identifiant 
     phone = models.CharField(max_length=8, validators=[number_Validator])
-    birth_date = models.DateField(Validators=[validate_birth_date])
+    birth_date = models.DateField(validators=[validate_birth_date])
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+    class Meta :
+        verbose_name = "Patient"
+        verbose_name_plural = "Patients"
 
 
