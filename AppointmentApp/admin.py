@@ -14,11 +14,14 @@ from .models import Appointment
 @admin.action(description="make them confirmed")
 def confirmed_appointment(model,req,queryset):
     queryset.update(status="Confirmed")
+@admin.action(description="make them rejected")
+def Rejected_appointment(model,req,queryset):
+    queryset.update(status="Cancelled")
 
 #M3 :definir une classe pour personnaliser l'affichage de l'admin
 @admin.register(Appointment)
 class AppointmentAdminPers(admin.ModelAdmin):
-    actions = [confirmed_appointment]
+    actions = [confirmed_appointment, Rejected_appointment]
     list_display = ("reason", "status", "duration_minutes", "appointment_date")
     list_filter = ("status", "appointment_date")
     list_editable = ("status",)
