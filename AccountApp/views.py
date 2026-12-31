@@ -3,9 +3,12 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
+from AccountApp.forms import inscriptionDoctorForm, inscriptionPatientForm
 from AppointmentApp.forms import AppointmentForm
 from AppointmentApp.models import Appointment
-from .models import Patient, Specialty
+from .models import Doctor, Patient, Specialty
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 # Create your views here. 
 def home(req,name):
     return HttpResponse(f"Hello {name} !!!")
@@ -16,17 +19,18 @@ def home(req,name):
 #    liste=Specialty.objects.all()
 #    return render(request,"accounts/liste.html",{'specialities':liste})
 
-class ListSpecialityView(ListView):
+class ListSpecialityView(LoginRequiredMixin, ListView):
     model=Specialty
     template_name="accounts/liste.html"
     context_object_name="specialities"
 
-class AddSpecialityView(CreateView):
+class AddSpecialityView(LoginRequiredMixin, CreateView):
     model=Specialty
     template_name="accounts/form.html"
     fields='__all__'
     success_url=reverse_lazy("listeSpecialities")
 
+@login_required
 def detailSpeciality(req,id):
     try:
         speciality=Specialty.objects.get(pk=id)
@@ -38,13 +42,13 @@ def detailSpeciality(req,id):
         "doctors":liste_doc})
 
 
-class ListPatientView(ListView):
+class ListPatientView(LoginRequiredMixin, ListView):
     model=Patient
     template_name="accounts/liste_patient.html"
     context_object_name="patients"
 
 
-class MesRdvs(ListView):
+class MesRdvs(LoginRequiredMixin, ListView):
     model=Appointment
     template_name="accounts/RendezVousByPatient.html"
     context_object_name = 'listerendezvous'
@@ -58,7 +62,7 @@ class MesRdvs(ListView):
         return context
 
 
-class UpdateRdvView(UpdateView):
+class UpdateRdvView(LoginRequiredMixin, UpdateView):
     model = Appointment
     #fields = ['appointment_date', 'reason']
     form_class = AppointmentForm
@@ -67,8 +71,23 @@ class UpdateRdvView(UpdateView):
         return reverse('listeRendezvousByPatient', args=[self.object.patient_id])
 
 
-class DeleteAppointmentView(DeleteView):
+class DeleteAppointmentView(LoginRequiredMixin, DeleteView):
     model = Appointment
     template_name = 'accounts/confirm_delete.html'
     def get_success_url(self):
             return reverse('listeRendezvousByPatient', args=[self.object.patient_id])
+
+
+
+class PatientCreationForm(CreateView):
+    model = Patient
+    template_name = 'accounts/forms_patient.html'
+    form_class = inscriptionPatientForm
+    success_url = reverse_lazy('login')
+
+
+class DoctorCreationForm(CreateView):
+    model = Doctor
+    template_name = 'accounts/forms_doctor.html'
+    form_class = inscriptionDoctorForm
+    success_url = reverse_lazy('login')

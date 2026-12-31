@@ -19,8 +19,14 @@ from django.urls import include, path
 
 from AccountApp.views import home
 
+
+from rest_framework.routers import DefaultRouter
+from AccountApp.views_api import SpecialtyViewSet
+router = DefaultRouter()
+router.register('specialities', SpecialtyViewSet)
+
 urlpatterns = [
+    path('api/', include(router.urls)),
     path('admin/', admin.site.urls),
     path('account/',include("AccountApp.urls")),
-    
 ]

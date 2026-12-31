@@ -17,4 +17,6 @@ urlpatterns = [
         template_name='accounts/login_form.html'
         ),name="login"),
     path('logout/',LogoutView.as_view(),name="logout"),
+    path('patients/register', PatientCreationForm.as_view(), name='patient_register'),
+    path('doctors/register', DoctorCreationForm.as_view(), name='doctor_register'),
 ]
